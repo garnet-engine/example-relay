@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "name": "Relay",
+  "app_id": "org.garnetengine.relay",
+  "version": "0.1.0",
+  "executable": "Relay",
+  "entry": "desktop.cr",
+  "dependencies": [
+    "garnet-engine",
+    "garnet-text-system",
+    "garnet-ecs",
+    "garnet-animation",
+    "garnet-audio",
+    "garnet-physics-scene",
+    "garnet-platform-glfw",
+    "garnet-renderer-gl",
+    "garnet-text-harfbuzz",
+    "garnet-ui",
+    "harfbuzz"
+  ],
+  "scenes": {
+    "paths": [],
+    "start": null
+  },
+  "specs": [
+    "spec/relay_game_spec.cr"
+  ],
+  "targets": {
+    "desktop-gl": {
+      "platform": "desktop",
+      "backend": "gl"
+    }
+  },
+  "default_target": "desktop-gl"
+}
