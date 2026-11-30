@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: example-relay
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/cli
+          ref: main
+          path: cli
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/animation
+          ref: main
+          path: animation
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/audio
+          ref: main
+          path: audio
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/ecs
+          ref: main
+          path: ecs
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/engine
+          ref: main
+          path: engine
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/harfbuzz.cr
+          ref: main
+          path: harfbuzz.cr
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/physics-scene
+          ref: main
+          path: physics-scene
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/platform-glfw
+          ref: main
+          path: platform-glfw
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/renderer-gl
+          ref: main
+          path: renderer-gl
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/text-harfbuzz
+          ref: main
+          path: text-harfbuzz
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/text-system
+          ref: main
+          path: text-system
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/ui
+          ref: main
+          path: ui
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.19.1
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake libegl-dev libfribidi-dev libgl-dev libgl1-mesa-dri libglfw3-dev libharfbuzz-dev libtree-sitter-dev libunibreak-dev xvfb
+
+      - name: Configure access to private garnet-engine shards
+        env:
+          GARNET_SHARDS_TOKEN: ${{ secrets.GARNET_SHARDS_TOKEN }}
+        run: |
+          if [ -n "${GARNET_SHARDS_TOKEN:-}" ]; then
+            git config --global url."https://x-access-token:${GARNET_SHARDS_TOKEN}@github.com/garnet-engine/".insteadOf "https://github.com/garnet-engine/"
+          fi
+
+      - name: Build garnet CLI
+        run: |
+          mkdir -p .garnet/bin
+          crystal build cli/src/main.cr -o .garnet/bin/garnet
+
+      - name: Run example specs
+        working-directory: example-relay
+        run: xvfb-run -a ../.garnet/bin/garnet test --target desktop-gl
