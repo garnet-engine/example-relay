@@ -29,6 +29,13 @@
     "desktop-gl": {
       "platform": "desktop",
       "backend": "gl"
+    },
+    "desktop-vulkan": {
+      "platform": "desktop",
+      "backend": "vulkan",
+      "dependencies": [
+        "garnet-platform-glfw-vulkan"
+      ]
     }
   },
   "default_target": "desktop-gl"
