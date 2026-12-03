@@ -5,6 +5,14 @@ require "garnet-text-system"
 require "./hud"
 require "./smoke"
 
+{% if flag?(:win32) %}
+  # Initialize DbgHelp for backtraces now, on the main thread. Crystal
+  # 1.19.1 does it lazily at the first `raise`; if that first raise is on
+  # the audio thread (no output device) while lavapipe is starting, the lazy
+  # initialization can fail and recurse until the thread's stack overflows.
+  Exception::CallStack.load_debug_info
+{% end %}
+
 smoke = ARGV.includes?("--smoke")
 
 world = Garnet::World.new(fixed_seconds: Relay::STEP)
